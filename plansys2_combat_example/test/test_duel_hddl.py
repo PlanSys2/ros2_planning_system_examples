@@ -40,7 +40,7 @@ def generate_test_description():
                           ('seed', '3')])
     return launch.LaunchDescription([
         # A domain of its own: what another test left shutting down does not answer here
-        SetEnvironmentVariable('ROS_DOMAIN_ID', str(110 + os.getpid() % 100)),
+        SetEnvironmentVariable('ROS_DOMAIN_ID', str(1 + os.getpid() % 100)),
         battle, launch_testing.actions.ReadyToTest()])
 
 
