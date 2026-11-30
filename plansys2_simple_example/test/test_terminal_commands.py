@@ -46,7 +46,10 @@ def generate_test_description():
         cmd=['bash', '-c',
              'until ros2 lifecycle get --no-daemon /executor 2>/dev/null | grep -q "^active"; '
              'do sleep 0.5; '
-             f'done; ros2 run plansys2_terminal plansys2_terminal < {commands.name}'],
+             'done; set -o pipefail; '
+             f'ros2 run plansys2_terminal plansys2_terminal < {commands.name} '
+             # Its progress bar is one line, never ended, as long as the plan: a line each time
+             '| tr "\\r" "\\n"'],
         output='screen')
     return (
         launch.LaunchDescription([
