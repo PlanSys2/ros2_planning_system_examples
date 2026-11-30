@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""One PlanSys2 against an enemy that holds still: blue takes every control point,
-in HDDL: Klimax plans the orders of each round as tasks."""
+"""
+One PlanSys2 against an enemy that holds still, in HDDL.
+
+Blue takes every control point: Klimax plans the orders of each round as tasks.
+"""
 
 import os
 import unittest

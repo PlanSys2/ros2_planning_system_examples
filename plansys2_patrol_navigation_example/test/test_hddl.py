@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The patrol example in HDDL, with the simulated EasyNav: the four waypoints are patrolled in
-turn, by the plan of its task network."""
+"""
+The patrol example in HDDL, with the simulated EasyNav.
+
+The four waypoints are patrolled in turn, by the plan of its task network.
+"""
 
 import os
 import tempfile

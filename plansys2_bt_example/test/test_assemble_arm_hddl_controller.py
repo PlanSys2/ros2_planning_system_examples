@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The assembly with arms in HDDL: three cars as tasks (setTaskNetwork), the arm prepared while
-the robot approaches."""
+"""
+The assembly with arms in HDDL, from its controller.
+
+Three cars as tasks (setTaskNetwork), the arm prepared while the robot approaches.
+"""
 
 import os
 import unittest

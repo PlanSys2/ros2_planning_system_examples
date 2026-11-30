@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Patrolling two waypoints in HDDL, with the simulated EasyNav: each as a task (setTaskNetwork),
-planned by Klimax; the controller ends when both are done."""
+"""
+Patrolling two waypoints in HDDL, with the simulated EasyNav.
+
+Each as a task (setTaskNetwork), planned by Klimax; the controller ends when both are done.
+"""
 
 import os
 import unittest

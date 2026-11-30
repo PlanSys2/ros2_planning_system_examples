@@ -12,8 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The assembly with arms in HDDL: three cars built by their tasks, the three robots bringing the
-pieces of each at once, the arm prepared while the robot approaches."""
+"""
+The assembly with arms in HDDL.
+
+Three cars built by their tasks, the three robots bringing the pieces of each at once, the
+arm prepared while the robot approaches.
+"""
 
 import os
 import tempfile

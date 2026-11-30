@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The multidomain example in HDDL: two .hddl domains, a task of one that uses the task of
-the other, planned and run."""
+"""
+The multidomain example in HDDL.
+
+Two .hddl domains, a task of one that uses the task of the other, planned and run.
+"""
 
 import os
 import tempfile

@@ -12,8 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The assembly controller of the BT example in HDDL: the three cars as tasks (setTaskNetwork),
-planned by Klimax and run by their decomposition, with the simulated EasyNav."""
+"""
+The assembly controller of the BT example in HDDL.
+
+The three cars as tasks (setTaskNetwork), planned by Klimax and run by their decomposition,
+with the simulated EasyNav.
+"""
 
 import os
 import unittest

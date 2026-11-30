@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Two PlanSys2, blue and red, fight each other until one of them wins,
-in HDDL: Klimax plans the orders of each round as tasks."""
+"""
+Two PlanSys2, blue and red, fight each other until one of them wins, in HDDL.
+
+Klimax plans the orders of each round as tasks.
+"""
 
 import os
 import unittest
