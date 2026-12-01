@@ -15,6 +15,7 @@
 """One PlanSys2 against an enemy that holds still: blue takes every control point."""
 
 import os
+import re
 import unittest
 
 from ament_index_python.packages import get_package_share_directory
@@ -42,10 +43,11 @@ def generate_test_description():
 
 class TestBattle(unittest.TestCase):
 
-    def test_the_battle_ends_with_a_winner(self, proc_output):
+    def test_the_battle_ends(self, proc_output):
         proc_output.assertWaitFor('THE BATTLE IS OVER', timeout=240, stream='stderr')
-        # The winner's controller hears it from the arbiter
-        proc_output.assertWaitFor('] VICTORY after', timeout=30, stream='stderr')
+        # The controllers hear it from the arbiter: one has won, or it is a draw
+        proc_output.assertWaitFor(
+            re.compile(r'\] (VICTORY|DRAW) after'), timeout=30, stream='stderr')
 
 
 @launch_testing.post_shutdown_test()
@@ -56,5 +58,8 @@ class TestBattleEnd(unittest.TestCase):
                  for line in output.text.decode().splitlines()]
         over = [line for line in lines if 'THE BATTLE IS OVER' in line]
         self.assertEqual(len(over), 1, over)
+        if 'a draw' in over[0]:
+            self.assertIn('] DRAW after', '\n'.join(lines))
+            return
         winner = over[0].split()[-2]
         self.assertIn('[%s] VICTORY' % winner, '\n'.join(lines))

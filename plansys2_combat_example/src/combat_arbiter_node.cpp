@@ -21,6 +21,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <string>
@@ -156,6 +157,14 @@ public:
         "/combat/" + side + "/view", rclcpp::QoS(1).transient_local().reliable());
     }
     publish();
+    // Real seconds without any action, once the battle has begun, for it to be a draw; 0: never
+    draw_after_ = declare_parameter<double>("draw_after", 30.0);
+    stalled_timer_ = create_wall_timer(
+      1s, [this]() {
+        if (rclcpp::ok()) {
+          check_stalled();
+        }
+      });
     frames_timer_ = create_wall_timer(
       50ms, [this]() {
         if (rclcpp::ok()) {  // not while shutting down
@@ -195,13 +204,14 @@ private:
   void on_start(const StartAction::Request & req, StartAction::Response & res)
   {
     const auto & args = req.arguments;
-    if (!world_.winner().empty()) {
+    if (over()) {
       res.accepted = false;
       res.message = "the battle is over";
       return;
     }
     res.accepted = world_.start(req.side, req.action, args, res.message);
     if (res.accepted) {
+      last_action_ = this->now();
       // A robot turning back from a cancelled move first gets to its zone
       const auto & robot = args[0];
       const auto now = this->now();
@@ -231,6 +241,7 @@ private:
       world_.robots().count(args[1]);
     const bool target_alive = shot && world_.robots().at(args[1]).alive;
     auto out = world_.finish(req.side, req.action, args);
+    last_action_ = this->now();
     if (!args.empty()) {
       ongoing_.erase(args[0]);
       view_->end_motion(args[0]);
@@ -263,7 +274,26 @@ private:
     if (!winner.empty() && announced_.empty()) {
       announced_ = winner;
       chronicle_->announce("THE BATTLE IS OVER: " + winner + " wins");
+    } else if (world_.draw() && announced_.empty()) {
+      announced_ = "nobody";
+      chronicle_->announce("THE BATTLE IS OVER: a draw, nobody can win any more");
     }
+  }
+
+  bool over() const {return !world_.winner().empty() || world_.draw() || stalled_;}
+
+  // A battle in which nobody does anything any more is a draw: no side finds a way to go on
+  void check_stalled()
+  {
+    if (over() || draw_after_ <= 0.0 || !last_action_ || !ongoing_.empty() ||
+      (now() - *last_action_).seconds() < draw_after_)
+    {
+      return;
+    }
+    stalled_ = true;
+    announced_ = "nobody";
+    chronicle_->announce("THE BATTLE IS OVER: a draw, nobody does anything any more");
+    publish();
   }
 
   // PlanSys2 cancelled the action: a robot on the road turns back, as fast as it came
@@ -311,6 +341,7 @@ private:
       SideView v;
       v.side = side;
       v.winner = world_.winner();
+      v.draw = world_.draw() || stalled_;
       v.base = world_.base(side);
       v.zones = world_.zones();
       for (const auto & [ab, d] : world_.connections()) {
@@ -345,12 +376,16 @@ private:
 
   World world_;
   std::unique_ptr<Chronicle> chronicle_;
-  std::string announced_;  // the winner, once told
+  std::string announced_;  // the winner, or nobody, once told
   double time_scale_;
   std::unique_ptr<BattleView> view_;
   std::map<std::string, Ongoing> ongoing_;      // robot -> action under way
   std::map<std::string, rclcpp::Time> back_at_;  // robot -> back in its zone after a cancel
   std::map<std::string, rclcpp::Publisher<SideView>::SharedPtr> view_pubs_;
+  double draw_after_;
+  std::optional<rclcpp::Time> last_action_;  // the last one started or finished
+  bool stalled_ = false;
+  rclcpp::TimerBase::SharedPtr stalled_timer_;
   rclcpp::TimerBase::SharedPtr frames_timer_;
   rclcpp::Service<StartAction>::SharedPtr start_srv_;
   rclcpp::Service<FinishAction>::SharedPtr finish_srv_;

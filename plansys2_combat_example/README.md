@@ -61,7 +61,10 @@ Blue and red, each with its PlanSys2 and its controller, fight for the three con
 the same 3x3 map. Each one only knows its base at the start, and its tank guards a control point
 (blue's the north one, red's the south one): only tanks and artillery can clear it. They find
 each other as they move, shoot at each other and take points from each other. The first to hold
-every point, or the only one with robots left, wins.
+every point, or the only one with robots left, wins. If nobody can win any more (no infantry
+left to take the points, and no way of destroying every enemy robot), or nobody does anything
+for `draw_after` seconds (30 by default) because no side finds a plan, the battle ends in a
+draw.
 
 ```shell
 ros2 launch plansys2_combat_example duel.launch.yaml
@@ -120,7 +123,7 @@ drawn (the river of `big_duel`).
   what they see, whether a shot hits, whether a zone is taken. It publishes what each side knows
   on `/combat/<side>/view` (transient local): its robots, the enemies it has seen where it saw
   them last (until it finds they left), the zones it has explored, who holds them and, at the
-  end, the winner.
+  end, the winner, or that it is a draw.
 - **The performers** of a side (`combat_performers_node`): one `BTAction` per robot and action,
   in a single process, with `specialized_arguments` set to the robot. Every action is a behavior
   tree (`behavior_trees_xml`) with the `ArbiterAction` node, which takes the time the arbiter
@@ -186,7 +189,8 @@ shots and explosions on `/combat/effects`, and the robots' frames on `/tf` at 20
 ## Tests
 
 `world_test` checks the rules of the battle. `test_fog_defense.py` and `test_duel.py` run a
-battle end to end and check that it ends with a winner that its controller hears of.
+battle end to end and check that it ends, with a winner or in a draw, and that the controllers
+hear of it.
 
 ## Problems
 
