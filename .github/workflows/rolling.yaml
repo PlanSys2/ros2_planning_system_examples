@@ -13,6 +13,7 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-26.04
+    timeout-minutes: 90
     container:
       image: ghcr.io/ros-tooling/setup-ros-docker/setup-ros-docker-ubuntu-resolute-ros-rolling-ros-base:master
     steps:
