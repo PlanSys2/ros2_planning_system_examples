@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""One PlanSys2 against an enemy that holds still: blue takes every control point,
-in HDDL: Klimax plans the orders of each round as tasks."""
+"""
+One PlanSys2 against an enemy that holds still, in HDDL.
+
+Blue takes every control point: Klimax plans the orders of each round as tasks.
+"""
 
 import os
 import unittest
@@ -37,7 +40,7 @@ def generate_test_description():
         launch_arguments=[('rviz', 'false'), ('shutdown_at_end', 'true'), ('hddl', 'true')])
     return launch.LaunchDescription([
         # A domain of its own: what another test left shutting down does not answer here
-        SetEnvironmentVariable('ROS_DOMAIN_ID', str(110 + os.getpid() % 100)),
+        SetEnvironmentVariable('ROS_DOMAIN_ID', str(1 + os.getpid() % 100)),
         battle, launch_testing.actions.ReadyToTest()])
 
 
