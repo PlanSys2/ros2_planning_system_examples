@@ -217,13 +217,14 @@ public:
     }
 
     // The arbiter says the battle is over
-    if (!view_->winner.empty()) {
+    if (!view_->winner.empty() || view_->draw) {
       if (executing_) {
         executor_client_->cancel_plan_execution();
       }
+      const std::string result =
+        view_->draw ? "DRAW" : view_->winner == side_ ? "VICTORY" : "DEFEAT";
       chronicle_->announce(
-        "[" + side_ + "] " + (view_->winner == side_ ? "VICTORY" : "DEFEAT") + " after " +
-        std::to_string(round_) + " rounds");
+        "[" + side_ + "] " + result + " after " + std::to_string(round_) + " rounds");
       battle_over_ = true;
       finished_ = true;
       return;

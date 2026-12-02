@@ -357,6 +357,43 @@ TEST(world, the_battle_ends_with_a_winner)
   EXPECT_EQ(w2.winner(), "blue");
 }
 
+TEST(world, a_draw_when_nobody_can_win)
+{
+  World w(1);
+  for (const auto & z : {"west", "mid", "east"}) {
+    w.add_zone(z);
+  }
+  w.connect("west", "mid", 10.0);
+  w.connect("mid", "east", 10.0);
+  w.add_control_point("mid");
+  w.add_side("blue", "west");
+  w.add_side("red", "east");
+  w.set_hit_probability("tank", 1.0);
+  w.add_robot("b_drone", "drone", "west", "blue");
+  w.add_robot("b_tank", "tank", "mid", "blue");
+  w.add_robot("r_inf", "infantry", "mid", "red");
+  w.add_robot("r_art", "artillery", "east", "red");
+  EXPECT_FALSE(w.draw());  // red has infantry to take the point
+  std::string why;
+  ASSERT_TRUE(w.start("blue", "attack_infantry", {"b_tank", "r_inf", "mid"}, why)) << why;
+  EXPECT_TRUE(w.finish("blue", "attack_infantry", {"b_tank", "r_inf", "mid"}).success);
+  // No infantry left; red could still destroy the tank, but not the drone
+  EXPECT_EQ(w.winner(), "");
+  EXPECT_FALSE(w.draw());  // blue has ammunition, and red no drone
+  ASSERT_TRUE(w.start("blue", "attack_tank", {"b_tank", "r_art", "mid"}, why)) << why;
+  ASSERT_TRUE(w.start("blue", "attack_tank", {"b_tank", "r_art", "mid"}, why)) << why;
+  ASSERT_TRUE(w.start("blue", "attack_tank", {"b_tank", "r_art", "mid"}, why)) << why;
+  EXPECT_EQ(w.winner(), "");
+  EXPECT_TRUE(w.draw());  // blue out of ammunition, red cannot hit the drone
+
+  // A battle that is won is not a draw
+  auto w2 = make_world(1.0);
+  EXPECT_TRUE(w2.finish("blue", "attack_infantry", {"i1", "e_inf1", "c_mid"}).success);
+  EXPECT_TRUE(w2.finish("blue", "attack_tank", {"t1", "e_tank1", "n_mid"}).success);
+  EXPECT_EQ(w2.winner(), "blue");
+  EXPECT_FALSE(w2.draw());
+}
+
 TEST(world, drones_do_not_hold_a_zone)
 {
   auto w = make_world(1.0);

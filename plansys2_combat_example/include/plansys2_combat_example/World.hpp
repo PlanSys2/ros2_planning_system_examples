@@ -111,6 +111,9 @@ public:
   // The side that has won: it holds every control point, or it is the only one with robots left.
   // Empty while the battle goes on
   std::string winner() const;
+  // Nobody has won and nobody can: no side has infantry to take the points, nor the ammunition
+  // to leave the enemy without robots, which it cannot while one of them is a drone
+  bool draw() const;
 
 private:
   double hit_probability(const std::string & type) const;

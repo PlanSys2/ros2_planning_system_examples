@@ -201,6 +201,32 @@ World::winner() const
   return "";
 }
 
+bool
+World::draw() const
+{
+  if (!winner().empty()) {
+    return false;
+  }
+  for (const auto & side : sides_) {
+    bool captures = false, shoots = false, drone_to_hit = false;
+    for (const auto & [name, r] : robots_) {
+      if (!r.alive) {
+        continue;
+      }
+      if (r.side == side) {
+        captures = captures || r.type == "infantry";
+        shoots = shoots || r.ammo > 0;
+      } else {
+        drone_to_hit = drone_to_hit || r.type == "drone";
+      }
+    }
+    if (captures || (shoots && !drone_to_hit)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 std::optional<double>
 World::duration(const std::string & action, const std::vector<std::string> & args) const
 {

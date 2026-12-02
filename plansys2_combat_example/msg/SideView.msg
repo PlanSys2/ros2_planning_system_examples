@@ -15,4 +15,5 @@ string[] explored
 string[] owned
 string[] enemy_owned
 
-string winner          # the side that has won; empty while the battle goes on
+string winner          # the side that has won; empty while the battle goes on, and in a draw
+bool draw              # the battle is over and nobody has won: nobody can any more
